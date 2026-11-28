@@ -1,0 +1,54 @@
+﻿@model Plan
+@{
+    ViewData["Title"] = "Edit Plan";
+}
+
+<div class="page-head">
+    <div>
+        <h1 class="page-title">Edit Plan</h1>
+        <p class="page-sub">Update the details of @Model.Name</p>
+    </div>
+</div>
+
+<form asp-action="Edit" asp-route-id="@Model.ID" method="post" class="card-r form-card" novalidate>
+    <input type="hidden" asp-for="ID" />
+    <div asp-validation-summary="ModelOnly"></div>
+
+    <div class="form-section">
+        <div class="form-grid">
+            <div class="field full">
+                <label asp-for="Name"></label>
+                <input asp-for="Name" class="input-r" />
+                <span asp-validation-for="Name" class="field-error"></span>
+            </div>
+
+            <div class="field">
+                <label asp-for="Price"></label>
+                <input asp-for="Price" class="input-r" type="number" step="0.01" />
+                <span asp-validation-for="Price" class="field-error"></span>
+            </div>
+
+            <div class="field">
+                <label asp-for="DurationInDays"></label>
+                <input asp-for="DurationInDays" class="input-r" type="number" />
+                <span asp-validation-for="DurationInDays" class="field-error"></span>
+            </div>
+
+            <div class="field full">
+                <label asp-for="Description"></label>
+                <textarea asp-for="Description" class="input-r"></textarea>
+                <span asp-validation-for="Description" class="field-error"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <a asp-action="Index" class="btn-r btn-ghost-r">Cancel</a>
+        <button type="submit" class="btn-r btn-primary-r"><i class="bi bi-check-lg"></i> Save Changes</button>
+    </div>
+</form>
+
+@section Scripts {
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <partial name="_ValidationScriptsPartial" />
+}
