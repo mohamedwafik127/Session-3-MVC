@@ -2,7 +2,7 @@
 using WebApplication1.Data;
 using WebApplication1.Models;
 
-namespace WebApplication1.Repos
+namespace WebApplication1.Repos.PlanRepos
 {
     public class PlanRepo : IplanRepo
     {

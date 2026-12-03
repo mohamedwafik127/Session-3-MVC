@@ -1,65 +1,82 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using WebApplication1.Models;
-using WebApplication1.Repos;
+using WebApplication1.Services.Interfaces;
+using WebApplication1.ViewModels.Plans;
 
 namespace WebApplication1.Controllers
 {
     public class PlanController : Controller
     {
-        private IplanRepo planRepo;
+        private IPlanService planService;
 
-        public PlanController(IplanRepo planRepo)
+        public PlanController(IPlanService planService)
         {
-            this.planRepo = planRepo;
+            this.planService = planService;
         }
         public async Task<IActionResult> Index()
         {
-            var plans = await planRepo.GetAllPlansAsync();
-            return View(plans);
+
+            var planViewModels = await planService.GetAllPlansAsync();
+
+            return View(planViewModels);
         }
 
         public async Task<IActionResult> Edit(int id)
         {
-            var plan = await planRepo.GetPlanByIdAsync(id);
-            if (plan == null)
-            {
-                return NotFound();
-            }
 
-            if (!plan.IsActive || await planRepo.HasLiveMembershipsAsync(id))
+            var planViewModel = await planService.GetPlanForEditAsync(id);
+
+            if (planViewModel == null)
             {
-                TempData["Error"] = $"\"{plan.Name}\" can't be edited right now: it's inactive or has active/upcoming memberships.";
+                TempData["Error"] = "This plan can't be edited: it doesn't exist, is inactive, or has active/upcoming memberships.";
                 return RedirectToAction(nameof(Index));
             }
 
-            return View(plan);
+            return View(planViewModel);
         }
 
         [HttpPost]
-        public async Task<IActionResult> Edit([FromRoute] int id, Plan model)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit([FromRoute] int id, UpdatePlanViewModel model)
         {
             if (id != model.ID)
                 return BadRequest();
 
-            var plan = await planRepo.GetPlanByIdAsync(id);
-            if (plan is null)
-                return NotFound();
-
-            if (!plan.IsActive || await planRepo.HasLiveMembershipsAsync(id))
-            {
-                TempData["Error"] = $"\"{plan.Name}\" can't be edited right now: it's inactive or has active/upcoming memberships.";
-                return RedirectToAction(nameof(Index));
-            }
-
             if (!ModelState.IsValid)
                 return View(model);
 
-            plan.Name = model.Name;
-            plan.Price = model.Price;
-            plan.DurationInDays = model.DurationInDays;
-            plan.Description = model.Description;
+            var updated = await planService.UpdatePlanAsync(id, model);
+            if (!updated)
+            {
+                TempData["Error"] = "This plan can't be edited: it doesn't exist, is inactive, or has active/upcoming memberships.";
+                return RedirectToAction(nameof(Index));
+            }
 
-            await planRepo.SaveChangesAsync();
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Activate(int id)
+        {
+            var activated = await planService.ActivatePlanAsync(id);
+            if (activated)
+                TempData["SuccessMessage"] = "Plan activated.";
+            else
+                TempData["ErrorMessage"] = "Plan can't be activated: it doesn't exist or is already active.";
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Deactivate(int id)
+        {
+            var deactivated = await planService.DeactivatePlanAsync(id);
+            if (deactivated)
+                TempData["SuccessMessage"] = "Plan deactivated.";
+            else
+                TempData["ErrorMessage"] = "Plan can't be deactivated: it doesn't exist, is already inactive, or has active/upcoming memberships.";
+
             return RedirectToAction(nameof(Index));
         }
     }

@@ -1,0 +1,99 @@
+﻿@model MemberViewModel
+@{
+    ViewData["Title"] = $"{Model.Name} Details";
+    var current = Model.Memberships.FirstOrDefault();
+}
+<div class="card-r" style="margin-bottom:18px">
+    <div class="profile-head">
+        <img class="avatar avatar-lg" src="~/images/default-avatar.png" alt="" />
+        <div>
+            <h2>@Model.Name</h2>
+            @if (current is not null)
+            {
+                var css = current.Status switch
+                {
+                    "Active" => "badge-ok",
+                    "Upcoming" => "badge-info",
+                    _ => "badge-mute"
+                };
+                <span class="badge-r @css">@current.Status</span>
+            }
+            else
+            {
+                <span class="badge-r badge-mute">No membership</span>
+            }
+        </div>
+        <div class="actions">
+            <a class="btn-r btn-ghost-r" asp-action="Index"><i class="bi bi-arrow-left"></i> Back</a>
+            <a class="btn-r btn-outline-r" asp-action="Edit" asp-route-id="@Model.ID"><i class="bi bi-pencil"></i> Edit</a>
+            <a class="btn-r btn-soft-danger" asp-action="Delete" asp-route-id="@Model.ID"><i class="bi bi-trash3"></i> Delete</a>
+        </div>
+    </div>
+</div>
+
+<div class="details-layout">
+    <div class="card-r">
+        <div class="card-head"><h2>Personal info</h2></div>
+        <div class="info-grid" style="margin-top:-1px">
+            <div class="info-item"><div class="info-label">Email</div><div class="info-value">@Model.Email</div></div>
+            <div class="info-item"><div class="info-label">Phone</div><div class="info-value">@Model.Phone</div></div>
+            <div class="info-item"><div class="info-label">Gender</div><div class="info-value">@Model.Gender</div></div>
+            <div class="info-item"><div class="info-label">Date of birth</div><div class="info-value">@Model.DateOfBirth?.ToString("dd MMM yyyy")</div></div>
+            <div class="info-item" style="grid-column:1/-1;border-right:0">
+                <div class="info-label">Address</div>
+                <div class="info-value">@Model.BuildingNumber @Model.Street, @Model.City</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel-dark">
+        <h3>Member since</h3>
+        <div class="big">@Model.JoinDate.ToString("dd MMM yyyy")</div>
+    </div>
+</div>
+
+<div class="card-r" style="margin-top:18px">
+    <div class="card-head"><h2>Memberships</h2></div>
+
+    @if (Model.Memberships.Any())
+    {
+        <div class="table-wrap">
+            <table class="table-r">
+                <thead>
+                    <tr>
+                        <th>Plan</th>
+                        <th>Starts</th>
+                        <th>Ends</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var ms in Model.Memberships)
+                    {
+                        var badge = ms.Status switch
+                        {
+                            "Active" => "badge-ok",
+                            "Upcoming" => "badge-info",
+                            _ => "badge-mute"
+                        };
+                        <tr>
+                            <td><span class="person-name">@ms.PlanName</span></td>
+                            <td>@ms.StartDate.ToString("dd MMM yyyy")</td>
+                            <td>@ms.EndDate.ToString("dd MMM yyyy")</td>
+                            <td><span class="badge-r @badge">@ms.Status</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="card-pad">
+            <div class="callout">
+                <i class="bi bi-info-circle"></i>
+                <div><strong>No memberships yet.</strong> This member can't attend until they're on a plan.</div>
+            </div>
+        </div>
+    }
+</div>

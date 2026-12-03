@@ -1,6 +1,6 @@
 ﻿using WebApplication1.Models;
 
-namespace WebApplication1.Repos
+namespace WebApplication1.Repos.PlanRepos
 {
     public interface IplanRepo
     {

@@ -1,6 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using WebApplication1.Data;
-using WebApplication1.Repos;
+using WebApplication1.Mapping;
+using WebApplication1.Repos.MemberRepos;
+using WebApplication1.Repos.PlanRepos;
+using WebApplication1.Services.Classes;
+using WebApplication1.Services.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,8 +16,14 @@ builder.Services.AddDbContext<GymDBcontext>(options =>
 });
 
 builder.Services.AddScoped<IplanRepo, PlanRepo>();
+builder.Services.AddScoped<IPlanService, PlanService>();
+builder.Services.AddScoped<IMemberRepo, MemberRepo>();
+builder.Services.AddScoped<IMemberService, MemberService>();
 
-
+builder.Services.AddAutoMapper(cfg =>
+{
+    cfg.AddProfile<MappingProfile>();
+});
 
 var app = builder.Build();
 

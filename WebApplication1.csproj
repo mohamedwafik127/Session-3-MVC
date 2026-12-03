@@ -4,9 +4,11 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>e3e003eb-4db5-47e8-af3b-c915ff7b3e4d</UserSecretsId>
   </PropertyGroup>
 
 <ItemGroup>
+  <PackageReference Include="AutoMapper" Version="17.0.0" />
   <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.*" />
   <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.*" />
 </ItemGroup>
